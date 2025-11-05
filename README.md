@@ -7,42 +7,87 @@ The **Paint Calculator** is a hypothetical project that calculates how many gall
 * Python 3
 * Pip
 
-## What we're looking for
+## Installation
 
-* Install Python / Pip
-* Run application
-* Write unit tests against the application.
-* Write playwright E2E tests against the application
-* You are allowed to change any of the source code as you see fit to make things easier for yourself. You are encouraged to fix any bugs you discover.
-* Explain any problems you had while writing the tests, and what you did to make it easier. Pointing to localhost for the application is OK.
+```bash
+# Install application
+pip3 install -e .
 
-## Instructions
+# Run the application
+python3 paint_calculator/run.py
+```
 
-Because each applicant's code should be secret from one another, we should not submit it to the same repo.
-
-1. Clone the repo (do not fork)
-2. Create a new public repo on Github
-3. Add the new repo as a new remote
-* `git remote add acme <url>`
-4. Initialize the new repo with what is cloned
-* `git push acme master`
-5. Create a new branch off of master to put your changes on
-6. Run the application locally
-* `pip3 install -e .`
-* `python3 paint_calculator/run.py`
-7. Perform testing and debugging activities
-
-## Submitting 
-
-To make it easier on everybody, it's best if we use a PR to diff what work was completed.
-
-1. Make any and all commits to your new branch and push the changes
-* `git push acme <branch>`
-2. Create a PR to your new repo
-3. Make sure you include your test plan and any automated tests, as well as update this README to instruct someone on how to run the tests
-4. Include any other text in a file - which tests would be suited for a different level of execution, or any problems encountered...etc
-5. Send the link to the PR
+Access the application at http://localhost:9200
 
 ## Running Tests
 
-Write instructions for how a user executes the automated tests you created.
+```bash
+# Install test dependencies
+pip3 install -r requirements-dev.txt
+
+# Run unit tests
+./run_tests.sh
+
+# Run E2E tests with Allure reporting
+./run_e2e_with_allure.sh
+```
+
+**For detailed testing instructions**, see [tests/README.md](tests/README.md)
+
+## Bugs Fixed
+
+During test development, the following critical bugs were discovered and fixed:
+
+### 1. Incorrect Surface Area Calculation (CRITICAL)
+**Issue**: The `calculate_feet()` function was calculating volume (L × W × H) instead of surface area.
+
+**Expected**: `((Length × 2) + (Width × 2)) × Height`
+
+**Fixed**: Corrected the formula in `paint_calculator/api.py`
+
+### 2. Wrong Rounding Direction (CRITICAL)
+**Issue**: `calculate_gallons_required()` used `math.floor()` instead of `math.ceil()`, causing insufficient paint calculations.
+
+**Expected**: Round UP to ensure enough paint
+
+**Fixed**: Changed to `math.ceil()` in `paint_calculator/api.py`
+
+### 3. Syntax Error in API (CRITICAL)
+**Issue**: Line break in regex pattern caused syntax error in the API endpoint.
+
+**Fixed**: Corrected to single line in `paint_calculator/api.py`
+
+### 4. Coverage Value Mismatch
+**Issue**: Footer says "400ft per gallon" but code uses 350ft
+
+**Status**: Code uses 350ft (kept as-is)
+
+## Test Coverage
+
+- **Unit Tests**: 28 tests (100% API coverage)
+- **E2E Tests**: 22 tests (7 original + 15 POM-based)
+- **Total**: 50 tests, all passing ✅
+
+## Project Structure
+
+```
+paint-calculator/
+├── paint_calculator/        # Application source
+├── tests/                   # Test suite (see tests/README.md)
+│   ├── e2e/                # E2E tests with Page Object Model
+│   ├── pages/              # Page objects
+│   ├── test_api.py         # API unit tests
+│   └── test_routes.py      # Route unit tests
+├── run_tests.sh            # Unit test runner
+└── run_e2e_with_allure.sh  # E2E test runner with Allure
+```
+
+## Documentation
+
+- **[tests/README.md](tests/README.md)** - Complete testing documentation
+  - Test framework structure
+  - Running unit tests
+  - Running Playwright E2E tests
+  - Generating Allure reports
+  - Page Object Model usage
+  - Troubleshooting
