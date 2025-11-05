@@ -16,7 +16,7 @@ def calculate():
         formatted_data[room_number] = {}
         formatted_data[room_number]['ft'] = calculate_feet(room_data)
         formatted_data[room_number]['gallons'] = calculate_gallons_required(formatted_data[room_number])
-        formatted_data[room_number]['room'] = re.search(r'(\d+)$', room_number).group(0)
+        formatted_data[room_number]['room'] = re.search(r'(\d+)', room_number).group(0)
         total_gallons_required += formatted_data[room_number]['gallons']
     formatted_data['total_gallons'] = total_gallons_required
     return jsonify(formatted_data)
@@ -28,7 +28,10 @@ def calculate_feet(formatted_data):
     :param formatted_data: dict of L/W/H information
     :return: integer for the number of feet required by performing `((Length * 2) + (Width * 2)) * Height`
     """
-    return int(formatted_data['length']) * int(formatted_data['width']) * int(formatted_data['height'])
+    length = int(formatted_data['length'])
+    width = int(formatted_data['width'])
+    height = int(formatted_data['height'])
+    return ((length * 2) + (width * 2)) * height
 
 
 def calculate_gallons_required(formatted_data):
@@ -37,7 +40,7 @@ def calculate_gallons_required(formatted_data):
     :param formatted_data: An integer for the number of feet required to paint
     :return: feet / paint coverage, rounded up
     """
-    return math.floor(formatted_data['ft'] / 350)
+    return math.ceil(formatted_data['ft'] / 350)
 
 
 def sanitize_input(input):
